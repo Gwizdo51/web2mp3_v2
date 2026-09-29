@@ -22,7 +22,6 @@ services:
     # volumes:
     # - "/srv/docker_data/web2mp3_v2/database:/app/database"
     # - "/srv/docker_data/web2mp3_v2/storage:/app/public/storage"
-    restart: unless-stopped
 
   web2mp3_workers:
     container_name: "web2mp3_workers_prod"
@@ -38,4 +37,3 @@ services:
         UID: "${UID:?}"
         GID: "${GID:?}"
     image: "web2mp3/workers-prod"
-    restart: unless-stopped

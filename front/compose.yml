@@ -30,12 +30,13 @@ services:
     - "4200:4200"
     command:
     - "npm"
+    - "run"
     - "start"
     ### END DEV ###
     ### PROD ###
     # command:
     # - "npm"
-    # -  "run"
+    # - "run"
     # - "build"
     ### END PROD ###
     # restart: "unless-stopped"

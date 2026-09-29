@@ -70,6 +70,28 @@ services:
     - "./:/app"
     - "./frankenphp/Caddyfile:/etc/frankenphp/Caddyfile:ro"
     - "./frankenphp/conf.d/20-app.dev.ini:/usr/local/etc/php/app.conf.d/20-app.dev.ini:ro"
+    develop:
+      watch:
+      # - path: ./src
+      #   action: restart
+      # - path: ./config
+      #   action: restart
+      # - path: ./vendor
+      #   action: restart
+      # - path: .env*
+      #   action: restart
+      - path: ./
+        action: restart
+        ignore:
+        - ./frankenphp/
+        - ./migrations/
+        - ./public/
+        - ./templates/
+        - ./var/
+        - ./.editorconfig
+        - ./.gitignore
+        - ./README.md
+        - ./compose.*
 
 ###> symfony/mercure-bundle ###
 ###< symfony/mercure-bundle ###
