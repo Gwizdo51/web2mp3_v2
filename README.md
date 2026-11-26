@@ -9,8 +9,8 @@ From the `front` folder:
 - `docker compose up -d`
 
 From the `api` folder:
-- `docker compose -f compose.yaml -f compose.prod.yaml build`
-- `docker compose -f compose.yaml -f compose.prod.yaml up -d`
+- `docker compose build`
+- `docker compose up -d`
 
 ### Build & serve
 

@@ -101,8 +101,8 @@ class DownloadService {
         $this->broadcastUpdate($downloadRequest);
         // download the file with yt-dlp
         $this->filesystem->mkdir("/app/public/storage/{$downloadRequest->id}");
-        $downloadProcessCommand = ['yt-dlp', '-x', '-f', 'bestaudio', '--audio-format', $downloadRequest->format->value, '--audio-quality', $this->downloadQualityToInt[$downloadRequest->quality->value],
-            '-o', "/app/public/storage/{$downloadRequest->id}/%(title)s.%(ext)s", '--no-playlist', '--no-cache-dir', '--extractor-args',  'generic:impersonate', $downloadRequest->link];
+        $downloadProcessCommand = ['yt-dlp', '-x', '--audio-format', $downloadRequest->format->value, '--audio-quality', $this->downloadQualityToInt[$downloadRequest->quality->value],
+            '-o', "/app/public/storage/{$downloadRequest->id}/%(title)s.%(ext)s", '--no-playlist', '--no-cache-dir', '--extractor-args', 'generic:impersonate', $downloadRequest->link];
         $this->logger->info(__METHOD__.' - Starting new download process - Command: "'.implode(' ', $downloadProcessCommand).'"');
         $downloadProcess = new Process($downloadProcessCommand);
         $downloadProcess->setTimeout(300);

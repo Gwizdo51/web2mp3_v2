@@ -8,7 +8,7 @@ use Doctrine\Migrations\AbstractMigration;
 
 final class Version20260916010832 extends AbstractMigration {
     public function getDescription(): string {
-        return 'Create download_view SQL view';
+        return 'Create download_view view';
     }
 
     public function up(Schema $schema): void {
