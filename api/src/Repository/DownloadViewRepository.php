@@ -43,23 +43,23 @@ class DownloadViewRepository extends ServiceEntityRepository
 //        ;
 //    }
 
-    public function findSameDownload(DownloadRequest $downloadRequest): ?DownloadView {
-        $qb = $this->createQueryBuilder('d');
-        return $qb
-            ->andWhere('d.link = :link')
-            ->setParameter('link', $downloadRequest->link)
-            ->andWhere('d.format = :format')
-            ->setParameter('format', $downloadRequest->format)
-            ->andWhere('d.quality = :quality')
-            ->setParameter('quality', $downloadRequest->quality)
-            ->andWhere($qb->expr()->in('d.state', [
-                DownloadState::Waiting->value,
-                DownloadState::Running->value,
-                DownloadState::Succeeded->value,
-            ]))
-            ->setMaxResults(1)
-            ->getQuery()
-            ->getOneOrNullResult()
-        ;
-    }
+    // public function findSameDownload(DownloadRequest $downloadRequest): ?DownloadView {
+    //     $qb = $this->createQueryBuilder('d');
+    //     return $qb
+    //         ->andWhere('d.link = :link')
+    //         ->setParameter('link', $downloadRequest->link)
+    //         ->andWhere('d.format = :format')
+    //         ->setParameter('format', $downloadRequest->format)
+    //         ->andWhere('d.quality = :quality')
+    //         ->setParameter('quality', $downloadRequest->quality)
+    //         ->andWhere($qb->expr()->in('d.state', [
+    //             DownloadState::Waiting->value,
+    //             DownloadState::Running->value,
+    //             DownloadState::Succeeded->value,
+    //         ]))
+    //         ->setMaxResults(1)
+    //         ->getQuery()
+    //         ->getOneOrNullResult()
+    //     ;
+    // }
 }

@@ -3,18 +3,18 @@
 namespace App\Repository;
 
 use App\ApiResource\DownloadRequest;
-use App\Entity\Download;
+use App\Entity\AudioDownload;
 use App\Enum\DownloadState;
 use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
 /**
- * @extends ServiceEntityRepository<Download>
+ * @extends ServiceEntityRepository<AudioDownload>
  */
-class DownloadRepository extends ServiceEntityRepository {
+class AudioDownloadRepository extends ServiceEntityRepository {
     public function __construct(ManagerRegistry $registry) {
-        parent::__construct($registry, Download::class);
+        parent::__construct($registry, AudioDownload::class);
     }
 
 //    /**

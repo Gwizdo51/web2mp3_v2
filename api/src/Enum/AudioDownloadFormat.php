@@ -2,7 +2,7 @@
 
 namespace App\Enum;
 
-enum DownloadFormat: string {
+enum AudioDownloadFormat: string {
     case Mp3 = 'mp3';
     case M4a = 'm4a';
     case Flac = 'flac';

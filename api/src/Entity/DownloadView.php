@@ -2,8 +2,8 @@
 
 namespace App\Entity;
 
-use App\Enum\DownloadFormat;
-use App\Enum\DownloadQuality;
+// use App\Enum\AudioDownloadFormat;
+// use App\Enum\AudioDownloadQuality;
 use App\Enum\DownloadState;
 use App\Repository\DownloadViewRepository;
 use Doctrine\DBAL\Types\Types;
@@ -19,11 +19,11 @@ class DownloadView {
     #[ORM\Column(length: 255)]
     private ?string $link = null;
 
-    #[ORM\Column(enumType: DownloadFormat::class)]
-    private ?DownloadFormat $format = null;
+    // #[ORM\Column(enumType: AudioDownloadFormat::class)]
+    // private ?AudioDownloadFormat $format = null;
 
-    #[ORM\Column(enumType: DownloadQuality::class)]
-    private ?DownloadQuality $quality = null;
+    // #[ORM\Column(enumType: AudioDownloadQuality::class)]
+    // private ?AudioDownloadQuality $quality = null;
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $fileName = null;
@@ -50,15 +50,15 @@ class DownloadView {
         return $this->link;
     }
 
-    public function getFormat(): ?DownloadFormat
-    {
-        return $this->format;
-    }
+    // public function getFormat(): ?DownloadFormat
+    // {
+    //     return $this->format;
+    // }
 
-    public function getQuality(): ?DownloadQuality
-    {
-        return $this->quality;
-    }
+    // public function getQuality(): ?DownloadQuality
+    // {
+    //     return $this->quality;
+    // }
 
     public function getFileName(): ?string
     {

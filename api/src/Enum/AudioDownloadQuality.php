@@ -2,7 +2,7 @@
 
 namespace App\Enum;
 
-enum DownloadQuality: string {
+enum AudioDownloadQuality: string {
     case Best = 'best';
     case Good = 'good';
     case Average = 'average';

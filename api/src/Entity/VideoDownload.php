@@ -1,32 +1,26 @@
-<?php declare(strict_types=1);
+<?php
 
 namespace App\Entity;
 
-use App\Enum\DownloadFormat;
-use App\Enum\DownloadQuality;
 use App\Enum\DownloadState;
-use App\Repository\DownloadRepository;
+use App\Enum\VideoDownloadFormat;
+use App\Repository\VideoDownloadRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
-// use Symfony\Bridge\Doctrine\Types\UuidType;
-// use Symfony\Component\Uid\Uuid;
 
-#[ORM\Entity(repositoryClass: DownloadRepository::class)]
-class Download {
+#[ORM\Entity(repositoryClass: VideoDownloadRepository::class)]
+class VideoDownload
+{
     #[ORM\Id]
     // #[ORM\GeneratedValue]
-    // #[ORM\Column(type: UuidType::NAME)]
     #[ORM\Column(length: 255)]
     private ?string $id = null;
 
     #[ORM\Column(length: 255)]
     private ?string $link = null;
 
-    #[ORM\Column(enumType: DownloadFormat::class)]
-    private ?DownloadFormat $format = null;
-
-    #[ORM\Column(enumType: DownloadQuality::class)]
-    private ?DownloadQuality $quality = null;
+    #[ORM\Column(nullable: true, enumType: VideoDownloadFormat::class)]
+    private ?VideoDownloadFormat $format = null;
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $fileName = null;
@@ -38,18 +32,11 @@ class Download {
     private ?DownloadState $state = null;
 
     #[ORM\Column(type: 'datetime_milliseconds')]
-    private ?\DateTimeImmutable $createdAt = null;
+    private ?\DateTimeImmutable $created_at = null;
 
-    public function getId(): ?string
+    public function getId(): ?int
     {
         return $this->id;
-    }
-
-    public function setId(string $id): static
-    {
-        $this->id = $id;
-
-        return $this;
     }
 
     public function getLink(): ?string
@@ -64,26 +51,14 @@ class Download {
         return $this;
     }
 
-    public function getFormat(): ?DownloadFormat
+    public function getFormat(): ?VideoDownloadFormat
     {
         return $this->format;
     }
 
-    public function setFormat(DownloadFormat $format): static
+    public function setFormat(?VideoDownloadFormat $format): static
     {
         $this->format = $format;
-
-        return $this;
-    }
-
-    public function getQuality(): ?DownloadQuality
-    {
-        return $this->quality;
-    }
-
-    public function setQuality(DownloadQuality $quality): static
-    {
-        $this->quality = $quality;
 
         return $this;
     }
@@ -126,12 +101,12 @@ class Download {
 
     public function getCreatedAt(): ?\DateTimeImmutable
     {
-        return $this->createdAt;
+        return $this->created_at;
     }
 
-    public function setCreatedAt(\DateTimeImmutable $createdAt): static
+    public function setCreatedAt(\DateTimeImmutable $created_at): static
     {
-        $this->createdAt = $createdAt;
+        $this->created_at = $created_at;
 
         return $this;
     }
