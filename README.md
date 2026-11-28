@@ -10,7 +10,8 @@ From the `front` folder:
 
 From the `api` folder:
 - `docker compose build`
-- `docker compose up -d`
+- `docker compose up -d web2mp3_api`
+- in Tmux: `docker compose up -w web2mp3_worker`
 
 ### Build & serve
 
