@@ -3,10 +3,13 @@
 namespace App\Command;
 
 use App\ApiResource\DownloadRequest;
+use App\Dto\VideoDownloadRequestInputDto;
+use App\Enum\AudioDownloadFormat;
 use App\Enum\DownloadFormat;
 use App\Enum\DownloadQuality;
 use App\Enum\DownloadState;
 use App\Repository\DownloadRepository;
+use App\Repository\VideoDownloadRepository;
 use App\Service\DownloadService;
 use DateTimeImmutable;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -24,6 +27,7 @@ class TestCommand {
     public function __construct(
         // protected readonly SerializerInterface $serializer,
         protected readonly Filesystem $filesystem,
+        protected readonly VideoDownloadRepository $videoDownloadRepository,
     ) {}
 
     public function __invoke(SymfonyStyle $io) {
@@ -42,21 +46,30 @@ class TestCommand {
         // $this->filesystem->mkdir('/app/public/storage/testDir');
         // $this->filesystem->dumpFile('/app/public/storage/testDir/prout.txt', "haha prout\n");
 
-        $process = new Process(['ls', '/public/storage/testDir']);
-        $process->setTimeout(300);
-        $process->run();
-        $io->writeln('success: '.($process->isSuccessful() ? 'yes' : 'no'));
-        if ($process->isSuccessful()) {
-            $io->writeln('output:');
-            $io->writeln($process->getOutput());
-            return Command::SUCCESS;
-        }
-        else {
-            $io->writeln('error:');
-            $io->writeln($process->getErrorOutput());
-            return Command::FAILURE;
-        }
-        // $process->
+        // $process = new Process(['ls', '/public/storage/testDir']);
+        // $process->setTimeout(300);
+        // $process->run();
+        // $io->writeln('success: '.($process->isSuccessful() ? 'yes' : 'no'));
+        // if ($process->isSuccessful()) {
+        //     $io->writeln('output:');
+        //     $io->writeln($process->getOutput());
+        //     return Command::SUCCESS;
+        // }
+        // else {
+        //     $io->writeln('error:');
+        //     $io->writeln($process->getErrorOutput());
+        //     return Command::FAILURE;
+        // }
+
+        // dump(array_map(
+        //     fn ($case) => $case->value,
+        //     AudioDownloadFormat::cases(),
+        // ));
+
+        dump($this->videoDownloadRepository->findSameDownload(new VideoDownloadRequestInputDto(
+            link: 'https://www.youtube.com/watch?v=q6EoRBvdVPQ',
+        )));
+
         return Command::SUCCESS;
     }
 }

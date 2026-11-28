@@ -2,10 +2,10 @@
 
 namespace App\Repository;
 
-use App\ApiResource\DownloadRequest;
+use App\Dto\AudioDownloadRequestInputDto;
 use App\Entity\AudioDownload;
 use App\Enum\DownloadState;
-use DateTimeImmutable;
+// use DateTimeImmutable;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -42,25 +42,25 @@ class AudioDownloadRepository extends ServiceEntityRepository {
 //        ;
 //    }
 
-    // public function findSameDownload(DownloadRequest $downloadRequest): ?Download {
-    //     $qb = $this->createQueryBuilder('d');
-    //     return $qb
-    //         ->andWhere('d.link = :link')
-    //         ->setParameter('link', $downloadRequest->link)
-    //         ->andWhere('d.format = :format')
-    //         ->setParameter('format', $downloadRequest->format)
-    //         ->andWhere('d.quality = :quality')
-    //         ->setParameter('quality', $downloadRequest->quality)
-    //         ->andWhere($qb->expr()->in('d.state', [
-    //             DownloadState::Waiting->value,
-    //             DownloadState::Running->value,
-    //             DownloadState::Succeeded->value,
-    //         ]))
-    //         ->setMaxResults(1)
-    //         ->getQuery()
-    //         ->getOneOrNullResult()
-    //     ;
-    // }
+    public function findSameDownload(AudioDownloadRequestInputDto $audioDownloadRequestInputDto): ?AudioDownload {
+        $qb = $this->createQueryBuilder('d');
+        return $qb
+            ->andWhere('d.link = :link')
+            ->setParameter('link', $audioDownloadRequestInputDto->link)
+            ->andWhere('d.format = :format')
+            ->setParameter('format', $audioDownloadRequestInputDto->format)
+            ->andWhere('d.quality = :quality')
+            ->setParameter('quality', $audioDownloadRequestInputDto->quality)
+            ->andWhere($qb->expr()->in('d.state', [
+                DownloadState::Waiting->value,
+                DownloadState::Running->value,
+                DownloadState::Succeeded->value,
+            ]))
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult()
+        ;
+    }
 
     // public function getQueuePosition(DateTimeImmutable $createdAt): int {
     //     $qb = $this->createQueryBuilder('d');

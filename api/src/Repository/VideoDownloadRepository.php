@@ -2,7 +2,9 @@
 
 namespace App\Repository;
 
+use App\Dto\VideoDownloadRequestInputDto;
 use App\Entity\VideoDownload;
+use App\Enum\DownloadState;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -40,4 +42,33 @@ class VideoDownloadRepository extends ServiceEntityRepository
 //            ->getOneOrNullResult()
 //        ;
 //    }
+
+    public function findSameDownload(VideoDownloadRequestInputDto $videoDownloadRequestInputDto): ?VideoDownload {
+        $qb = $this->createQueryBuilder('d');
+        $tmpQuery = $qb
+            ->andWhere('d.link = :link')
+            ->setParameter('link', $videoDownloadRequestInputDto->link)
+            ->andWhere($qb->expr()->in('d.state', [
+                DownloadState::Waiting->value,
+                DownloadState::Running->value,
+                DownloadState::Succeeded->value,
+            ]))
+        ;
+        if ($videoDownloadRequestInputDto->format === null) {
+            $finalQuery = $tmpQuery
+                ->andWhere('d.format IS NULL')
+            ;
+        }
+        else {
+            $finalQuery = $tmpQuery
+                ->andWhere('d.format = :format')
+                ->setParameter('format', $videoDownloadRequestInputDto->format)
+            ;
+        }
+        return $finalQuery
+            ->setMaxResults(1)
+            ->getQuery()
+            ->getOneOrNullResult()
+        ;
+    }
 }

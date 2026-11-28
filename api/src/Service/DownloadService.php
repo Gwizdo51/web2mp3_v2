@@ -3,15 +3,21 @@
 namespace App\Service;
 
 use App\ApiResource\DownloadRequest;
-use App\Entity\Download;
+use App\Dto\AudioDownloadRequestInputDto;
+use App\Dto\VideoDownloadRequestInputDto;
+use App\Entity\AudioDownload;
 use App\Entity\DownloadView;
-use App\Enum\DownloadQuality;
+use App\Entity\VideoDownload;
+use App\Enum\AudioDownloadQuality;
 use App\Enum\DownloadState;
+use App\Enum\DownloadType;
 use App\Message\BroadcastQueueUpdateMessage;
-use App\Message\ConvertVideoToAudioMessage;
 use App\Message\DeleteFileMessage;
-use App\Repository\DownloadRepository;
+use App\Message\ExtractAudioMessage;
+use App\Message\ExtractVideoMessage;
+use App\Repository\AudioDownloadRepository;
 use App\Repository\DownloadViewRepository;
+use App\Repository\VideoDownloadRepository;
 use DateTimeImmutable;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Log\LoggerInterface;
@@ -31,7 +37,8 @@ class DownloadService {
     public function __construct(
         protected readonly EntityManagerInterface $em,
         protected readonly MessageBusInterface $bus,
-        protected readonly DownloadRepository $downloadRepository,
+        protected readonly AudioDownloadRepository $audioDownloadRepository,
+        protected readonly VideoDownloadRepository $videoDownloadRepository,
         protected readonly DownloadViewRepository $downloadViewRepository,
         protected readonly HubInterface $hub,
         #[Autowire(env: 'DEFAULT_URI')]
@@ -41,68 +48,130 @@ class DownloadService {
         protected readonly LoggerInterface $logger,
     ) {
         $this->downloadQualityToInt = [
-            DownloadQuality::Best->value => 0,
-            DownloadQuality::Good->value => 2,
-            DownloadQuality::Average->value => 4,
-            DownloadQuality::Poor->value => 6,
+            AudioDownloadQuality::Best->value => 0,
+            AudioDownloadQuality::Good->value => 2,
+            AudioDownloadQuality::Average->value => 4,
+            AudioDownloadQuality::Poor->value => 6,
         ];
     }
 
-    public function processDownloadRequest(DownloadRequest $downloadRequest): DownloadRequest {
-        $this->logger->info(__METHOD__.' - New download request received', ['$downloadRequest' => $downloadRequest]);
+    public function processAudioDownloadRequest(AudioDownloadRequestInputDto $audioDownloadRequestInputDto): DownloadRequest {
+        $this->logger->info(__METHOD__.' - New audio download request received', ['$audioDownloadRequestInputDto' => $audioDownloadRequestInputDto]);
         // check if another download has the same parameters
-        $sameDownload = $this->downloadViewRepository->findSameDownload($downloadRequest);
+        $sameDownload = $this->audioDownloadRepository->findSameDownload($audioDownloadRequestInputDto);
+        dump('$sameDownload', $sameDownload);
         if ($sameDownload !== null) {
-            // send the download found to the user
-            $downloadRequest->id = $sameDownload->getId();
-            $downloadRequest->state = $sameDownload->getState();
-            $downloadRequest->fileName = $sameDownload->getFileName();
-            $downloadRequest->queuePosition = $sameDownload->getQueuePosition();
-            $this->logger->info(__METHOD__.' - Same download found', ['$sameDownload' => $downloadRequest]);
+            // return the download found to the user
+            /** @var DownloadView $sameDownloadView */
+            $sameDownloadView = $this->downloadViewRepository->find($sameDownload->getId());
+            dump('$sameDownloadView', $sameDownloadView);
+            $downloadRequest = new DownloadRequest(
+                id: $sameDownloadView->getId(),
+                state: $sameDownloadView->getState(),
+                fileName: $sameDownloadView->getFileName(),
+                error: $sameDownloadView->getError(),
+                queuePosition: $sameDownloadView->getQueuePosition(),
+            );
+            $this->logger->info(__METHOD__.' - Same download found', ['$downloadRequest' => $downloadRequest]);
         }
         else {
             $now = new DateTimeImmutable();
-            // create and save a new instance of Download in the database
-            $newDownload = new Download();
+            // create and save a new instance of AudioDownload in the database
+            $newDownload = new AudioDownload();
             $newDownload->setId(Uuid::v7()->toString());
-            $newDownload->setLink($downloadRequest->link);
-            $newDownload->setFormat($downloadRequest->format);
-            $newDownload->setQuality($downloadRequest->quality);
+            $newDownload->setLink($audioDownloadRequestInputDto->link);
+            $newDownload->setFormat($audioDownloadRequestInputDto->format);
+            $newDownload->setQuality($audioDownloadRequestInputDto->quality);
             $newDownload->setState(DownloadState::Waiting);
             $newDownload->setCreatedAt($now);
             $this->em->persist($newDownload);
             $this->em->flush();
-            // update the $downloadRequest
-            $downloadRequest->id = $newDownload->getId();
-            $downloadRequest->state = $newDownload->getState();
-            // get the queue position of the download message
-            /** @var DownloadView */
+            // return the new download to the user
+            /** @var DownloadView $newDownloadView */
             $newDownloadView = $this->downloadViewRepository->find($newDownload->getId());
-            $downloadRequest->queuePosition = $newDownloadView->getQueuePosition();
-            // dispatch the message to download the link
+            $downloadRequest = new DownloadRequest(
+                id: $newDownload->getId(),
+                state: $newDownload->getState(),
+                fileName: $newDownload->getFileName(),
+                error: $newDownload->getError(),
+                queuePosition: $newDownloadView->getQueuePosition(),
+            );
+            // // dispatch the message to download the link
             $this->logger->info(__METHOD__.' - Same download not found, dispatching message', ['$downloadRequest' => $downloadRequest]);
-            $this->bus->dispatch(new ConvertVideoToAudioMessage($downloadRequest));
+            $this->bus->dispatch(new ExtractAudioMessage($newDownload->getId()));
         }
         return $downloadRequest;
     }
 
-    public function convertVideoToAudio(DownloadRequest $downloadRequest): void {
-        $this->logger->info(__METHOD__.' - Called', ['$downloadRequest' => $downloadRequest]);
+    public function processVideoDownloadRequest(VideoDownloadRequestInputDto $videoDownloadRequestInputDto): DownloadRequest {
+        $this->logger->info(__METHOD__.' - New video download request received', ['$videoDownloadRequestInputDto' => $videoDownloadRequestInputDto]);
+        // check if another download has the same parameters
+        $sameDownload = $this->videoDownloadRepository->findSameDownload($videoDownloadRequestInputDto);
+        dump('$sameDownload', $sameDownload);
+        if ($sameDownload !== null) {
+            // return the download found to the user
+            /** @var DownloadView $sameDownloadView */
+            $sameDownloadView = $this->downloadViewRepository->find($sameDownload->getId());
+            dump('$sameDownloadView', $sameDownloadView);
+            $downloadRequest = new DownloadRequest(
+                id: $sameDownloadView->getId(),
+                state: $sameDownloadView->getState(),
+                fileName: $sameDownloadView->getFileName(),
+                error: $sameDownloadView->getError(),
+                queuePosition: $sameDownloadView->getQueuePosition(),
+            );
+            $this->logger->info(__METHOD__.' - Same download found', ['$downloadRequest' => $downloadRequest]);
+        }
+        else {
+            $now = new DateTimeImmutable();
+            // create and save a new instance of AudioDownload in the database
+            $newDownload = new VideoDownload();
+            $newDownload->setId(Uuid::v7()->toString());
+            $newDownload->setLink($videoDownloadRequestInputDto->link);
+            $newDownload->setFormat($videoDownloadRequestInputDto->format);
+            $newDownload->setState(DownloadState::Waiting);
+            $newDownload->setCreatedAt($now);
+            $this->em->persist($newDownload);
+            $this->em->flush();
+            // return the new download to the user
+            /** @var DownloadView $newDownloadView */
+            $newDownloadView = $this->downloadViewRepository->find($newDownload->getId());
+            $downloadRequest = new DownloadRequest(
+                id: $newDownload->getId(),
+                state: $newDownload->getState(),
+                fileName: $newDownload->getFileName(),
+                error: $newDownload->getError(),
+                queuePosition: $newDownloadView->getQueuePosition(),
+            );
+            // // dispatch the message to download the link
+            $this->logger->info(__METHOD__.' - Same download not found, dispatching message', ['$downloadRequest' => $downloadRequest]);
+            $this->bus->dispatch(new ExtractVideoMessage($newDownload->getId()));
+        }
+        return $downloadRequest;
+    }
+
+    public function extractAudio(string $downloadId): void {
+        $this->logger->info(__METHOD__.' - Called', ['$downloadId' => $downloadId]);
         // retrieve the download from the database
-        /** @var Download */
-        $download = $this->downloadRepository->find($downloadRequest->id);
+        /** @var AudioDownload */
+        $download = $this->audioDownloadRepository->find($downloadId);
         // set the state to "running"
         $download->setState(DownloadState::Running);
-        $downloadRequest->state = DownloadState::Running;
         $this->em->flush();
+        // create a DownloadRequest object to broadcast the state
+        $downloadRequest = new DownloadRequest(
+            id: $downloadId,
+            state: DownloadState::Running,
+            queuePosition: 0,
+        );
         // broadcast the queue update to all waiting downloads
         $this->bus->dispatch(new BroadcastQueueUpdateMessage());
         // notify the start of the process with Mercure
         $this->broadcastUpdate($downloadRequest);
         // download the file with yt-dlp
-        $this->filesystem->mkdir("/app/public/storage/{$downloadRequest->id}");
-        $downloadProcessCommand = ['yt-dlp', '-x', '--audio-format', $downloadRequest->format->value, '--audio-quality', $this->downloadQualityToInt[$downloadRequest->quality->value],
-            '-o', "/app/public/storage/{$downloadRequest->id}/%(title)s.%(ext)s", '--no-playlist', '--no-cache-dir', '--extractor-args', 'generic:impersonate', $downloadRequest->link];
+        $this->filesystem->mkdir("/app/public/storage/{$downloadId}");
+        $downloadProcessCommand = ['yt-dlp', '-x', '--audio-format', $download->getFormat()->value, '--audio-quality', $this->downloadQualityToInt[$download->getQuality()->value],
+            '-o', "/app/public/storage/{$downloadId}/%(title)s.%(ext)s", '--no-playlist', '--no-cache-dir', '--extractor-args', 'generic:impersonate', $download->getLink()];
         $this->logger->info(__METHOD__.' - Starting new download process - Command: "'.implode(' ', $downloadProcessCommand).'"');
         $downloadProcess = new Process($downloadProcessCommand);
         $downloadProcess->setTimeout(300);
@@ -114,16 +183,16 @@ class DownloadService {
             $downloadRequest->state = DownloadState::Succeeded;
             $download->setState(DownloadState::Succeeded);
             // retrieve the name of the generated file
-            $lsProcess = new Process(['ls', "/app/public/storage/{$downloadRequest->id}"]);
+            $lsProcess = new Process(['ls', "/app/public/storage/{$downloadId}"]);
             $lsProcess->mustRun();
             $filename = trim($lsProcess->getOutput());
             $downloadRequest->fileName = $filename;
             $download->setFileName($filename);
             // queue the file deletion job
             $this->logger->info(__METHOD__.' - Dispatching file deletion message');
-            $this->bus->dispatch(new DeleteFileMessage($downloadRequest->id), [
-                // new DelayStamp(60 * 1000),
-                new DelayStamp(60 * 60 * 1000),
+            $this->bus->dispatch(new DeleteFileMessage($downloadId, DownloadType::Audio), [
+                new DelayStamp(60 * 1000),
+                // new DelayStamp(30 * 60 * 1000),
             ]);
         }
         else {
@@ -132,7 +201,7 @@ class DownloadService {
             $errorOutput = trim($downloadProcess->getErrorOutput());
             $this->logger->info(__METHOD__." - Error output:\n{$errorOutput}");
             // delete the folder that was created for the download
-            $this->filesystem->remove("/app/public/storage/{$downloadRequest->id}");
+            $this->filesystem->remove("/app/public/storage/{$downloadId}");
             // update the download state
             $downloadRequest->state = DownloadState::Failed;
             $downloadRequest->error = $errorOutput;
@@ -149,23 +218,102 @@ class DownloadService {
         $this->broadcastUpdate($downloadRequest);
     }
 
+    // yt-dlp -o "./%(title)s.%(ext)s" --no-playlist --no-cache-dir --extractor-args generic:impersonate https://www.youtube.com/watch?v=q6EoRBvdVPQ
+    // yt-dlp -o "./%(title)s.%(ext)s" --no-playlist --no-cache-dir --extractor-args generic:impersonate --remux-video mp4 https://www.youtube.com/watch?v=q6EoRBvdVPQ
+
+    public function extractVideo(string $downloadId) {
+        $this->logger->info(__METHOD__.' - Called', ['$downloadId' => $downloadId]);
+        // retrieve the download from the database
+        /** @var VideoDownload */
+        $download = $this->videoDownloadRepository->find($downloadId);
+        // set the state to "running"
+        $download->setState(DownloadState::Running);
+        $this->em->flush();
+        // create a DownloadRequest object to broadcast the state
+        $downloadRequest = new DownloadRequest(
+            id: $downloadId,
+            state: DownloadState::Running,
+            queuePosition: 0,
+        );
+        // broadcast the queue update to all waiting downloads
+        // $this->bus->dispatch(new BroadcastQueueUpdateMessage());
+        // notify the start of the process with Mercure
+        // $this->broadcastUpdate($downloadRequest);
+        // download the file with yt-dlp
+        $this->filesystem->mkdir("/app/public/storage/{$downloadId}");
+        $downloadProcessCommand = ['yt-dlp', '-o', "/app/public/storage/{$downloadId}/%(title)s.%(ext)s", '--no-playlist', '--no-cache-dir', '--extractor-args', 'generic:impersonate'];
+        $downloadFormat = $download->getFormat()?->value;
+        if ($downloadFormat !== null) {
+            $downloadProcessCommand = [...$downloadProcessCommand, '--remux-video', $downloadFormat];
+        }
+        $downloadProcessCommand = [...$downloadProcessCommand, $download->getLink()];
+        $this->logger->info(__METHOD__.' - Starting new download process - Command: "'.implode(' ', $downloadProcessCommand).'"');
+        $downloadProcess = new Process($downloadProcessCommand);
+        $downloadProcess->setTimeout(300);
+        $downloadProcess->run();
+        if ($downloadProcess->isSuccessful()) {
+            $this->logger->info(__METHOD__.' - Download process successful');
+            $this->logger->info(__METHOD__." - Output:\n".trim($downloadProcess->getOutput()));
+            $this->logger->info(__METHOD__." - Error output:\n".trim($downloadProcess->getErrorOutput()));
+            $downloadRequest->state = DownloadState::Succeeded;
+            $download->setState(DownloadState::Succeeded);
+            // retrieve the name of the generated file
+            $lsProcess = new Process(['ls', "/app/public/storage/{$downloadId}"]);
+            $lsProcess->mustRun();
+            $filename = trim($lsProcess->getOutput());
+            $downloadRequest->fileName = $filename;
+            $download->setFileName($filename);
+            // queue the file deletion job
+            $this->logger->info(__METHOD__.' - Dispatching file deletion message');
+            $this->bus->dispatch(new DeleteFileMessage($downloadId, DownloadType::Video), [
+                new DelayStamp(60 * 1000),
+                // new DelayStamp(30 * 60 * 1000),
+            ]);
+        }
+        else {
+            $this->logger->error(__METHOD__.' - Download process failed');
+            $this->logger->info(__METHOD__." - Output:\n".trim($downloadProcess->getOutput()));
+            $errorOutput = trim($downloadProcess->getErrorOutput());
+            $this->logger->info(__METHOD__." - Error output:\n{$errorOutput}");
+            // delete the folder that was created for the download
+            $this->filesystem->remove("/app/public/storage/{$downloadId}");
+            // update the download state
+            $downloadRequest->state = DownloadState::Failed;
+            $downloadRequest->error = $errorOutput;
+            $download->setState(DownloadState::Failed);
+            $download->setError($errorOutput);
+        }
+        // sleep(10);
+        // $this->filesystem->dumpFile("/app/public/storage/{$downloadRequest->id}/test.txt", "test\n");
+        // $downloadRequest->state = DownloadState::Succeeded;
+        // $download->setState(DownloadState::Succeeded);
+        // $downloadRequest->fileName = 'test.txt';
+        // $download->setFileName('test.txt');
+        $this->em->flush();
+        $this->broadcastUpdate($downloadRequest);
+    }
+
+    public function deleteFile(string $id, DownloadType $type): void {
+        $this->logger->info(__METHOD__." - Deleting folder \"{$id}\"");
+        $this->filesystem->remove("/app/public/storage/{$id}");
+        // update the state of the download in the database
+        $repository = match ($type) {
+            DownloadType::Audio => $this->audioDownloadRepository,
+            DownloadType::Video => $this->videoDownloadRepository,
+        };
+        /** @var AudioDownload|VideoDownload */
+        $download = $repository->find($id);
+        $download->setState(DownloadState::Deleted);
+        $this->em->flush();
+    }
+
     protected function broadcastUpdate(DownloadRequest $downloadRequest) {
         $this->logger->info(__METHOD__.' - Broadcasting update', ['$downloadRequest' => $downloadRequest]);
-        $jsonContent = $this->serializer->serialize($downloadRequest, 'json', ['groups' => ['download_request:get']]);
+        $jsonContent = $this->serializer->serialize($downloadRequest, 'json');
         $this->hub->publish(new Update(
             topics: "{$this->defaultUri}/downloads/{$downloadRequest->id}",
             data: $jsonContent,
         ));
-    }
-
-    public function deleteFile(string $id): void {
-        $this->logger->info(__METHOD__." - Deleting folder \"{$id}\"");
-        $this->filesystem->remove("/app/public/storage/{$id}");
-        // update the state of the download in the database
-        /** @var Download */
-        $download = $this->downloadRepository->find($id);
-        $download->setState(DownloadState::Deleted);
-        $this->em->flush();
     }
 
     public function broadcastQueueUpdate(): void {

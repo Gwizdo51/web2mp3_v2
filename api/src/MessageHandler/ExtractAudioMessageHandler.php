@@ -2,17 +2,17 @@
 
 namespace App\MessageHandler;
 
-use App\Message\ConvertVideoToAudioMessage;
+use App\Message\ExtractAudioMessage;
 use App\Service\DownloadService;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
 #[AsMessageHandler]
-final class ConvertVideoToAudioMessageHandler {
+final class ExtractAudioMessageHandler {
     public function __construct(
         protected readonly DownloadService $downloadService,
     ) {}
 
-    public function __invoke(ConvertVideoToAudioMessage $message): void {
-        $this->downloadService->convertVideoToAudio($message->downloadRequest);
+    public function __invoke(ExtractAudioMessage $message): void {
+        $this->downloadService->extractAudio($message->downloadId);
     }
 }

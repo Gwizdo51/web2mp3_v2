@@ -2,7 +2,7 @@
 
 namespace App\Enum;
 
-enum DownloadTypes: string {
+enum DownloadType: string {
     case Audio = 'audio';
     case Video = 'video';
 }

@@ -3,7 +3,7 @@
 namespace DoctrineMigrations;
 
 use App\Enum\DownloadState;
-use App\Enum\DownloadTypes;
+use App\Enum\DownloadType;
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
 
@@ -15,34 +15,8 @@ final class Version20261128180059 extends AbstractMigration {
     public function up(Schema $schema): void{
         $waiting = DownloadState::Waiting->value;
         $running = DownloadState::Running->value;
-        $audio = DownloadTypes::Audio->value;
-        $video = DownloadTypes::Video->value;
-        // $this->addSql(<<<SQL
-        //     CREATE VIEW download_view AS
-        //     SELECT
-        //         type,
-        //         id,
-        //         link,
-        //         file_name,
-        //         error,
-        //         state,
-        //         created_at,
-        //         CASE
-        //             WHEN state IN ('$waiting', '$running') THEN
-        //                 COALESCE(
-        //                     SUM(CASE WHEN state IN ('$waiting', '$running') THEN 1 ELSE 0 END)
-        //                         OVER (ORDER BY created_at, id
-        //                             ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING),
-        //                     0
-        //                 )
-        //         END AS queue_position
-        //     FROM (
-        //         SELECT 'audio' AS type, id, link, file_name, error, state, created_at FROM audio_download
-        //         UNION ALL
-        //         SELECT 'video' AS type, id, link, file_name, error, state, created_at FROM video_download
-        //     )
-        // SQL
-        // );
+        $audio = DownloadType::Audio->value;
+        $video = DownloadType::Video->value;
         $this->addSql(<<<SQL
             CREATE VIEW download_view AS
             SELECT

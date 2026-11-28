@@ -34,9 +34,16 @@ class VideoDownload
     #[ORM\Column(type: 'datetime_milliseconds')]
     private ?\DateTimeImmutable $created_at = null;
 
-    public function getId(): ?int
+    public function getId(): ?string
     {
         return $this->id;
+    }
+
+    public function setId(string $id): static
+    {
+        $this->id = $id;
+
+        return $this;
     }
 
     public function getLink(): ?string

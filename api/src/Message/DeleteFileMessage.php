@@ -2,6 +2,7 @@
 
 namespace App\Message;
 
+use App\Enum\DownloadType;
 use Symfony\Component\Messenger\Attribute\AsMessage;
 
 #[AsMessage('async_default')]
@@ -13,5 +14,6 @@ final class DeleteFileMessage {
 
     public function __construct(
         public readonly string $id,
+        public readonly DownloadType $type,
     ) {}
 }

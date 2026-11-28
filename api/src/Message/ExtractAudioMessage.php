@@ -2,12 +2,11 @@
 
 namespace App\Message;
 
-use App\ApiResource\DownloadRequest;
 use Symfony\Component\Messenger\Attribute\AsMessage;
 
 #[AsMessage('async_download')]
-final class ConvertVideoToAudioMessage {
+final class ExtractAudioMessage {
     public function __construct(
-        public DownloadRequest $downloadRequest,
+        public string $downloadId,
     ) {}
 }
