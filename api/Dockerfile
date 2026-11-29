@@ -13,7 +13,7 @@ ARG GID=1000
 
 # Base FrankenPHP image
 # FROM frankenphp_upstream AS frankenphp_base
-FROM dunglas/frankenphp:1-php8.5 AS frankenphp_base
+FROM dunglas/frankenphp:1.14-php8.5 AS frankenphp_base
 
 SHELL ["/bin/bash", "-euxo", "pipefail", "-c"]
 

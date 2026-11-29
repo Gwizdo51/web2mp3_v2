@@ -9,7 +9,6 @@ use App\Dto\AudioDownloadRequestInputDto;
 use App\Dto\VideoDownloadRequestInputDto;
 use App\Enum\DownloadState;
 use App\State\DownloadRequestProcessor;
-use Symfony\Component\Serializer\Attribute\Groups;
 
 #[ApiResource(
     description: 'Used to make download requests',
@@ -33,33 +32,13 @@ use Symfony\Component\Serializer\Attribute\Groups;
             processor: DownloadRequestProcessor::class,
         ),
     ],
-    // normalizationContext: ['groups' => ['download_request:get']],
 )]
 class DownloadRequest {
     public function __construct(
-        // #[Groups([
-        //     'download_request:get',
-        // ])]
         public ?string $id = null,
-
-        // #[Groups([
-        //     'download_request:get',
-        // ])]
         public ?DownloadState $state = null,
-
-        // #[Groups([
-        //     'download_request:get',
-        // ])]
         public ?string $fileName = null,
-
-        // #[Groups([
-        //     'download_request:get',
-        // ])]
         public ?string $error = null,
-
-        // #[Groups([
-        //     'download_request:get',
-        // ])]
         public ?int $queuePosition = null,
     ) {}
 }

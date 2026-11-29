@@ -59,12 +59,10 @@ class DownloadService {
         $this->logger->info(__METHOD__.' - New audio download request received', ['$audioDownloadRequestInputDto' => $audioDownloadRequestInputDto]);
         // check if another download has the same parameters
         $sameDownload = $this->audioDownloadRepository->findSameDownload($audioDownloadRequestInputDto);
-        dump('$sameDownload', $sameDownload);
         if ($sameDownload !== null) {
             // return the download found to the user
             /** @var DownloadView $sameDownloadView */
             $sameDownloadView = $this->downloadViewRepository->find($sameDownload->getId());
-            dump('$sameDownloadView', $sameDownloadView);
             $downloadRequest = new DownloadRequest(
                 id: $sameDownloadView->getId(),
                 state: $sameDownloadView->getState(),
@@ -107,12 +105,10 @@ class DownloadService {
         $this->logger->info(__METHOD__.' - New video download request received', ['$videoDownloadRequestInputDto' => $videoDownloadRequestInputDto]);
         // check if another download has the same parameters
         $sameDownload = $this->videoDownloadRepository->findSameDownload($videoDownloadRequestInputDto);
-        dump('$sameDownload', $sameDownload);
         if ($sameDownload !== null) {
             // return the download found to the user
             /** @var DownloadView $sameDownloadView */
             $sameDownloadView = $this->downloadViewRepository->find($sameDownload->getId());
-            dump('$sameDownloadView', $sameDownloadView);
             $downloadRequest = new DownloadRequest(
                 id: $sameDownloadView->getId(),
                 state: $sameDownloadView->getState(),

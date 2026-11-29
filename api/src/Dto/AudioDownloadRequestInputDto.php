@@ -5,8 +5,6 @@ namespace App\Dto;
 use App\Enum\AudioDownloadFormat;
 use App\Enum\AudioDownloadQuality;
 use Symfony\Component\Validator\Constraints as Assert;
-use Symfony\Component\Validator\Constraints\Choice;
-use Symfony\Component\Validator\Constraints\Type;
 
 class AudioDownloadRequestInputDto {
     public function __construct(

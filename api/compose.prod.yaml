@@ -4,9 +4,9 @@ services:
   web2mp3_api:
     container_name: "web2mp3_api_prod"
     env_file:
-    - path: ./.env.prod
+    - path: "./.env.prod"
       required: false
-    - path: ./.env.prod.local
+    - path: "./.env.prod.local"
       required: false
     build:
       context: .

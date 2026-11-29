@@ -32,7 +32,7 @@
 		# Trusted issuer: binds the iss claim access tokens must carry to its keys.
 		# In production, set MERCURE_TRUSTED_ISSUERS to the stable identifier of your token issuer
 		# (your app's URL for self-issued tokens).
-		issuer {$MERCURE_TRUSTED_ISSUERS:https://localhost} {
+		issuer {$MERCURE_TRUSTED_ISSUERS:http://web2mp3_api} {
 			# Publisher JWT key
 			publisher {
 				jwt {env.MERCURE_PUBLISHER_JWT_KEY} {env.MERCURE_PUBLISHER_JWT_ALG}
