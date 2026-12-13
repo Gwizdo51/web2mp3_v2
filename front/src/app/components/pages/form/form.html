@@ -13,10 +13,10 @@
     <div class="flex flex-col items-center">
         <h3 class="text-xl text-zinc-400 mb-1">Audio format</h3>
         <div class="grid grid-cols-2 md:grid-cols-4 w-full">
-            @for (format of formats; track format) {
-                <label [for]="'format_' + format" class="md:w-40 py-3 text-center has-checked:bg-red-800/70 hover:bg-red-800/30 cursor-pointer has-checked:cursor-default transition-all ease-out duration-100">
-                    {{ format.toUpperCase() }}
-                    <input type="radio" [id]="'format_' + format" [value]="format" class="hidden" [formField]="modelForm.format">
+            @for (audioFormat of audioFormats; track audioFormat) {
+                <label [for]="'format_' + audioFormat" class="md:w-40 py-3 text-center has-checked:bg-red-800/70 hover:bg-red-800/30 cursor-pointer has-checked:cursor-default transition-all ease-out duration-100">
+                    {{ audioFormat.toUpperCase() }}
+                    <input type="radio" [id]="'format_' + audioFormat" [value]="audioFormat" class="hidden" [formField]="modelForm.audioFormat">
                 </label>
             }
         </div>
@@ -24,10 +24,10 @@
     <div class="flex flex-col items-center">
         <h3 class="text-xl text-zinc-400 mb-1">Quality</h3>
         <div class="grid grid-cols-2 md:grid-cols-4 w-full">
-            @for (quality of qualities; track quality) {
-                <label [for]="'quality_' + quality" class="md:w-40 py-3 text-center has-checked:bg-red-800/70 hover:bg-red-800/30 cursor-pointer has-checked:cursor-default transition-all ease-out duration-100">
-                    {{ quality.toUpperCase() }}
-                    <input type="radio" [id]="'quality_' + quality" [value]="quality" class="hidden" [formField]="modelForm.quality">
+            @for (audioQuality of audioQualities; track audioQuality) {
+                <label [for]="'quality_' + audioQuality" class="md:w-40 py-3 text-center has-checked:bg-red-800/70 hover:bg-red-800/30 cursor-pointer has-checked:cursor-default transition-all ease-out duration-100">
+                    {{ audioQuality.toUpperCase() }}
+                    <input type="radio" [id]="'quality_' + audioQuality" [value]="audioQuality" class="hidden" [formField]="modelForm.audioQuality">
                 </label>
             }
         </div>

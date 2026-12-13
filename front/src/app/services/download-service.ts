@@ -12,9 +12,15 @@ export class DownloadService {
     protected readonly http = inject(HttpClient);
 
     public postDownloadRequest(requestFormModel: RequestFormModel): Observable<Download> {
+        const body = {
+            link: requestFormModel.link,
+            format: requestFormModel.audioFormat,
+            quality: requestFormModel.audioQuality,
+        };
         return this.http.post<Partial<Download>>(
             environment.apiUrl + '/api/download_request/audio',
-            requestFormModel,
+            // requestFormModel,
+            body,
             {
                 headers: {
                     'Content-Type': 'application/ld+json',
@@ -30,7 +36,7 @@ export class DownloadService {
         return new EventSource(hub);
     }
 
-    public getFileUrl(download: Download) {
+    public getFileUrl(download: Download): string {
         return `${environment.apiUrl}/storage/${download.id}/${download.fileName}`;
     }
 }

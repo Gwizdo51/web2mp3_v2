@@ -1,4 +1,4 @@
-import { Component, effect, inject, signal, viewChild } from '@angular/core';
+import { Component, effect, inject, OnInit, signal, viewChild } from '@angular/core';
 import { Form } from '../pages/form/form';
 import { PageTitle } from '../../enum/page-title';
 import { Processing } from '../pages/processing/processing';
@@ -6,6 +6,8 @@ import { Result } from '../pages/result/result';
 import { Title } from '@angular/platform-browser';
 import { Download } from '../../models/download';
 import { RouterLink } from '@angular/router';
+import { DownloadService } from '../../services/download-service';
+import { LocalStorageService } from '../../services/local-storage-service';
 
 @Component({
     selector: 'app-main',
@@ -13,7 +15,7 @@ import { RouterLink } from '@angular/router';
     templateUrl: './main.html',
     styleUrl: './main.css',
 })
-export default class Main {
+export default class Main implements OnInit {
     protected readonly currentPage = signal(PageTitle.Landing);
     protected readonly pageTitleEnum = PageTitle;
     public readonly download = signal<Download|null>(null);
@@ -33,6 +35,8 @@ export default class Main {
     // });
     protected readonly formComponent = viewChild(Form);
     protected readonly titleService = inject(Title);
+    protected readonly downloadService = inject(DownloadService);
+    protected readonly localStorageService = inject(LocalStorageService);
 
     public constructor() {
         effect(() => {
@@ -51,6 +55,10 @@ export default class Main {
         effect(() => {
             this.titleService.setTitle(PageTitle[this.currentPage()]);
         });
+    }
+
+    public ngOnInit(): void {
+        this.localStorageService.initialise();
     }
 
     protected reset() {
