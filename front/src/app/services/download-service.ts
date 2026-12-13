@@ -10,23 +10,36 @@ import { Download } from '../models/download';
 })
 export class DownloadService {
     protected readonly http = inject(HttpClient);
+    protected readonly options = {
+        headers: {
+            'Content-Type': 'application/ld+json',
+            'accept': 'application/ld+json',
+        },
+    };
+    protected readonly audioDownloadEndpoint = `${environment.apiUrl}/api/download_request/audio`;
+    protected readonly videoDownloadEndpoint = `${environment.apiUrl}/api/download_request/video`;
 
     public postDownloadRequest(requestFormModel: RequestFormModel): Observable<Download> {
-        const body = {
-            link: requestFormModel.link,
-            format: requestFormModel.audioFormat,
-            quality: requestFormModel.audioQuality,
-        };
+        let endpoint, body;
+        if (requestFormModel.type === 'audio') {
+            endpoint = this.audioDownloadEndpoint;
+            body = {
+                link: requestFormModel.link,
+                format: requestFormModel.audioFormat,
+                quality: requestFormModel.audioQuality,
+            };
+        }
+        else {
+            endpoint = this.videoDownloadEndpoint;
+            body = {
+                link: requestFormModel.link,
+                format: requestFormModel.videoFormat,
+            };
+        }
         return this.http.post<Partial<Download>>(
-            environment.apiUrl + '/api/download_request/audio',
-            // requestFormModel,
+            endpoint,
             body,
-            {
-                headers: {
-                    'Content-Type': 'application/ld+json',
-                    'accept': 'application/ld+json',
-                },
-            },
+            this.options,
         ).pipe(map((downloadResponse) => new Download(downloadResponse)));
     }
 
