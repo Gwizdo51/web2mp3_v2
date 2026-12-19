@@ -1,12 +1,12 @@
 import { Component, inject, model, OnInit, signal } from '@angular/core';
-import { form, FormField, FormRoot, pattern, required } from '@angular/forms/signals';
+import { disabled, form, FormField, FormRoot, hidden, pattern, required } from '@angular/forms/signals';
 import { RequestFormModel } from '../../../models/request-form-model';
 import { LucideCircleAlert, LucideLoaderCircle, } from '@lucide/angular';
 import { DownloadService } from '../../../services/download-service';
 import { firstValueFrom } from 'rxjs';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Download } from '../../../models/download';
-import { getAllAudioDownloadFormats, getAllAudioDownloadQualities } from '../../../types';
+import { getAllAudioDownloadFormats, getAllAudioDownloadQualities, getAllDownloadTypes, getAllVideoDownloadFormats } from '../../../types';
 import { LocalStorageService } from '../../../services/local-storage-service';
 
 @Component({
@@ -20,6 +20,8 @@ export class Form implements OnInit {
     protected readonly requestModel = signal(new RequestFormModel());
     protected readonly audioFormats = getAllAudioDownloadFormats();
     protected readonly audioQualities = getAllAudioDownloadQualities();
+    protected readonly videoFormats = getAllVideoDownloadFormats();
+    protected readonly downloadTypes = getAllDownloadTypes();
     protected readonly downloadService = inject(DownloadService);
     protected readonly localStorageService = inject(LocalStorageService);
     protected readonly modelForm = form(
@@ -31,6 +33,7 @@ export class Form implements OnInit {
                 /^https?:\/\/(www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()!@:%_\+.~#?&\/\/=]*)$/,
                 {message: 'The download link must be a valid URL'},
             );
+            disabled(schemaPath.videoFormat, ({valueOf}) => valueOf(schemaPath.type) === 'audio');
         },
         {
             submission: {

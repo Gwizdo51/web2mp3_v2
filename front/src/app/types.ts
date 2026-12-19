@@ -1,11 +1,11 @@
 export type DownloadType = 'audio' | 'video';
 
-export function getAllDownloadType(): DownloadType[] {
+export function getAllDownloadTypes(): DownloadType[] {
     return ['audio', 'video'];
 }
 
 export function isDownloadType(obj: any): obj is DownloadType {
-    return getAllDownloadType().includes(obj);
+    return getAllDownloadTypes().includes(obj);
 }
 
 
@@ -31,10 +31,10 @@ export function isAudioDownloadQuality(obj: any): obj is AudioDownloadQuality {
 }
 
 
-export type VideoDownloadFormat = 'avi' | 'flv' | 'gif' | 'mkv' | 'mov' | 'mp4' | 'webm';
+export type VideoDownloadFormat =  'mp4' | 'webm' | 'avi' | 'flv' | 'gif' | 'mkv' | 'mov';
 
 export function getAllVideoDownloadFormats(): VideoDownloadFormat[] {
-    return ['avi', 'flv', 'gif', 'mkv', 'mov', 'mp4', 'webm'];
+    return ['mp4', 'webm', 'avi', 'flv', 'gif', 'mkv', 'mov'];
 }
 
 export function isVideoDownloadFormat(obj: any): obj is VideoDownloadFormat {

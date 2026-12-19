@@ -32,15 +32,16 @@ export class LocalStorageService {
         ];
         for (let i = 0; i < globalThis.localStorage.length; i++) {
             const currentKey = <string>globalThis.localStorage.key(i);
+            // console.log('current key:', currentKey);
             if (!possibleKeys.includes(<any>currentKey)) {
-                console.log('deprecated key');
+                // console.log('deprecated key:', currentKey);
                 globalThis.localStorage.removeItem(currentKey);
             }
         }
     }
 
     public load(): SavedValues {
-        const typeFromLocalStorage = globalThis.localStorage.getItem('audioFormat');
+        const typeFromLocalStorage = globalThis.localStorage.getItem('type');
         const type = isDownloadType(typeFromLocalStorage) ? typeFromLocalStorage : null;
         const audioFormatFromLocalStorage = globalThis.localStorage.getItem('audioFormat');
         const audioFormat = isAudioDownloadFormat(audioFormatFromLocalStorage) ? audioFormatFromLocalStorage : null;
