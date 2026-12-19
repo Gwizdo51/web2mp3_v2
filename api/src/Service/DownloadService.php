@@ -187,8 +187,8 @@ class DownloadService {
             // queue the file deletion job
             $this->logger->info(__METHOD__.' - Dispatching file deletion message');
             $this->bus->dispatch(new DeleteFileMessage($downloadId, DownloadType::Audio), [
-                new DelayStamp(60 * 1000),
-                // new DelayStamp(30 * 60 * 1000),
+                // new DelayStamp(60 * 1000),
+                new DelayStamp(30 * 60 * 1000),
             ]);
         }
         else {
@@ -214,9 +214,6 @@ class DownloadService {
         $this->broadcastUpdate($downloadRequest);
     }
 
-    // yt-dlp -o "./%(title)s.%(ext)s" --no-playlist --no-cache-dir --extractor-args generic:impersonate https://www.youtube.com/watch?v=q6EoRBvdVPQ
-    // yt-dlp -o "./%(title)s.%(ext)s" --no-playlist --no-cache-dir --extractor-args generic:impersonate --remux-video mp4 https://www.youtube.com/watch?v=q6EoRBvdVPQ
-
     public function extractVideo(string $downloadId) {
         $this->logger->info(__METHOD__.' - Called', ['$downloadId' => $downloadId]);
         // retrieve the download from the database
@@ -232,9 +229,9 @@ class DownloadService {
             queuePosition: 0,
         );
         // broadcast the queue update to all waiting downloads
-        // $this->bus->dispatch(new BroadcastQueueUpdateMessage());
+        $this->bus->dispatch(new BroadcastQueueUpdateMessage());
         // notify the start of the process with Mercure
-        // $this->broadcastUpdate($downloadRequest);
+        $this->broadcastUpdate($downloadRequest);
         // download the file with yt-dlp
         $this->filesystem->mkdir("/app/public/storage/{$downloadId}");
         $downloadProcessCommand = ['yt-dlp', '-o', "/app/public/storage/{$downloadId}/%(title)s.%(ext)s", '--no-playlist', '--no-cache-dir', '--extractor-args', 'generic:impersonate'];
@@ -262,8 +259,8 @@ class DownloadService {
             // queue the file deletion job
             $this->logger->info(__METHOD__.' - Dispatching file deletion message');
             $this->bus->dispatch(new DeleteFileMessage($downloadId, DownloadType::Video), [
-                new DelayStamp(60 * 1000),
-                // new DelayStamp(30 * 60 * 1000),
+                // new DelayStamp(60 * 1000),
+                new DelayStamp(30 * 60 * 1000),
             ]);
         }
         else {

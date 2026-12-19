@@ -18,9 +18,9 @@ enum VideoDownloadFormat: string {
     case Mov = 'mov';
     case Mp4 = 'mp4';
     case Webm = 'webm';
-    case Aac = 'aac';
-    case Aiff = 'aiff';
-    case Alac = 'alac';
+    // case Aac = 'aac';
+    // case Aiff = 'aiff';
+    // case Alac = 'alac';
     // case Flac = 'flac';
     // case M4a = 'm4a';
     // case Mka = 'mka';
