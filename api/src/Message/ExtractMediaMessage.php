@@ -2,11 +2,13 @@
 
 namespace App\Message;
 
+use App\Enum\DownloadType;
 use Symfony\Component\Messenger\Attribute\AsMessage;
 
 #[AsMessage('async_download')]
-final class ExtractAudioMessage {
+final class ExtractMediaMessage {
     public function __construct(
-        public string $downloadId,
+        public string $id,
+        public DownloadType $type,
     ) {}
 }

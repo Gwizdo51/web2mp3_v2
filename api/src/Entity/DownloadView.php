@@ -12,18 +12,11 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity(repositoryClass: DownloadViewRepository::class)]
 class DownloadView {
     #[ORM\Id]
-    // #[ORM\GeneratedValue]
     #[ORM\Column(length: 255)]
     private ?string $id = null;
 
     #[ORM\Column(length: 255)]
     private ?string $link = null;
-
-    // #[ORM\Column(enumType: AudioDownloadFormat::class)]
-    // private ?AudioDownloadFormat $format = null;
-
-    // #[ORM\Column(enumType: AudioDownloadQuality::class)]
-    // private ?AudioDownloadQuality $quality = null;
 
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $fileName = null;
@@ -49,16 +42,6 @@ class DownloadView {
     {
         return $this->link;
     }
-
-    // public function getFormat(): ?DownloadFormat
-    // {
-    //     return $this->format;
-    // }
-
-    // public function getQuality(): ?DownloadQuality
-    // {
-    //     return $this->quality;
-    // }
 
     public function getFileName(): ?string
     {

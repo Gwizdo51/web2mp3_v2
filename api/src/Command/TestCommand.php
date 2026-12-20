@@ -8,6 +8,7 @@ use App\Enum\AudioDownloadFormat;
 use App\Enum\DownloadFormat;
 use App\Enum\DownloadQuality;
 use App\Enum\DownloadState;
+use App\Repository\AudioDownloadRepository;
 use App\Repository\DownloadRepository;
 use App\Repository\VideoDownloadRepository;
 use App\Service\DownloadService;
@@ -27,6 +28,7 @@ class TestCommand {
     public function __construct(
         // protected readonly SerializerInterface $serializer,
         protected readonly Filesystem $filesystem,
+        protected readonly AudioDownloadRepository $audioDownloadRepository,
         protected readonly VideoDownloadRepository $videoDownloadRepository,
     ) {}
 
@@ -66,9 +68,11 @@ class TestCommand {
         //     AudioDownloadFormat::cases(),
         // ));
 
-        dump($this->videoDownloadRepository->findSameDownload(new VideoDownloadRequestInputDto(
-            link: 'https://www.youtube.com/watch?v=q6EoRBvdVPQ',
-        )));
+        // dump($this->videoDownloadRepository->findSameDownload(new VideoDownloadRequestInputDto(
+        //     link: 'https://www.youtube.com/watch?v=q6EoRBvdVPQ',
+        // )));
+
+        dump($this->audioDownloadRepository->find('01a28fad-5fc6-75ab-b044-8bf22dd1d17b'));
 
         return Command::SUCCESS;
     }

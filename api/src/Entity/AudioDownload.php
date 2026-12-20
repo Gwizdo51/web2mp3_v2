@@ -8,14 +8,10 @@ use App\Enum\DownloadState;
 use App\Repository\AudioDownloadRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
-// use Symfony\Bridge\Doctrine\Types\UuidType;
-// use Symfony\Component\Uid\Uuid;
 
 #[ORM\Entity(repositoryClass: AudioDownloadRepository::class)]
 class AudioDownload {
     #[ORM\Id]
-    // #[ORM\GeneratedValue]
-    // #[ORM\Column(type: UuidType::NAME)]
     #[ORM\Column(length: 255)]
     private ?string $id = null;
 

@@ -11,10 +11,6 @@ use Symfony\Contracts\Cache\CacheInterface;
 
 #[AsSchedule]
 class Schedule implements ScheduleProviderInterface {
-    public function __construct(
-        private CacheInterface $cache,
-    ) {}
-
     public function getSchedule(): SymfonySchedule {
         return (new SymfonySchedule())
             // ->stateful($this->cache) // ensure missed tasks are executed

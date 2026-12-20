@@ -1,4 +1,4 @@
-<?php
+<?php declare(strict_types=1);
 
 namespace App\Entity;
 
@@ -12,7 +12,6 @@ use Doctrine\ORM\Mapping as ORM;
 class VideoDownload
 {
     #[ORM\Id]
-    // #[ORM\GeneratedValue]
     #[ORM\Column(length: 255)]
     private ?string $id = null;
 

@@ -2,17 +2,17 @@
 
 namespace App\MessageHandler;
 
-use App\Message\ExtractAudioMessage;
+use App\Message\ExtractMediaMessage;
 use App\Service\DownloadService;
 use Symfony\Component\Messenger\Attribute\AsMessageHandler;
 
 #[AsMessageHandler]
-final class ExtractAudioMessageHandler {
+final class ExtractMediaMessageHandler {
     public function __construct(
         protected readonly DownloadService $downloadService,
     ) {}
 
-    public function __invoke(ExtractAudioMessage $message): void {
-        $this->downloadService->extractAudio($message->downloadId);
+    public function __invoke(ExtractMediaMessage $message): void {
+        $this->downloadService->extractMedia($message->id, $message->type);
     }
 }
