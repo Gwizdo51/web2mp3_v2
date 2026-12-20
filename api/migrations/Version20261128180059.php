@@ -38,7 +38,7 @@ final class Version20261128180059 extends AbstractMigration {
                 UNION ALL
                 SELECT '$video' AS type, id, link, file_name, error, state, created_at FROM video_download
             )
-        SQL
+            SQL
         );
     }
 

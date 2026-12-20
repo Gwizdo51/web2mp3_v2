@@ -27,7 +27,7 @@ final class Version20261128174529 extends AbstractMigration {
                 AND d2.state IN ('$waiting', '$running')
             ) as queue_position
             FROM download d1
-        SQL
+            SQL
         );
     }
 }
