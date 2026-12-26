@@ -5,6 +5,7 @@ namespace App\Service\Strategy;
 use App\Dto\AudioDownloadRequestInputDto;
 use App\Dto\VideoDownloadRequestInputDto;
 use App\Entity\AudioDownload;
+use App\Entity\DownloadEntity;
 use App\Entity\VideoDownload;
 use App\Enum\AudioDownloadQuality;
 use App\Enum\DownloadState;
@@ -49,7 +50,7 @@ class AudioDownloadStrategy implements MediaDownloadStrategy {
         return $this->audioDownloadRepository->find($id);
     }
 
-    public function getSpecificCommandArguments(AudioDownload|VideoDownload $download): array {
+    public function getSpecificCommandArguments(DownloadEntity $download): array {
         assert($download instanceof AudioDownload);
         return [
             '-x',

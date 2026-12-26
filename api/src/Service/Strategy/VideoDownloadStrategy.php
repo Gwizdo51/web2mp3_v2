@@ -5,6 +5,7 @@ namespace App\Service\Strategy;
 use App\Dto\AudioDownloadRequestInputDto;
 use App\Dto\VideoDownloadRequestInputDto;
 use App\Entity\AudioDownload;
+use App\Entity\DownloadEntity;
 use App\Entity\VideoDownload;
 use App\Enum\DownloadState;
 use App\Repository\VideoDownloadRepository;
@@ -37,7 +38,7 @@ class VideoDownloadStrategy implements MediaDownloadStrategy {
         return $this->videoDownloadRepository->find($id);
     }
 
-    public function getSpecificCommandArguments(AudioDownload|VideoDownload $download): array {
+    public function getSpecificCommandArguments(DownloadEntity $download): array {
         assert($download instanceof VideoDownload);
         $downloadFormat = $download->getFormat()?->value;
         return $downloadFormat !== null ? ['--remux-video', $downloadFormat] : [];

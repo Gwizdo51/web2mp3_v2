@@ -9,8 +9,7 @@ use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: VideoDownloadRepository::class)]
-class VideoDownload
-{
+class VideoDownload implements DownloadEntity {
     #[ORM\Id]
     #[ORM\Column(length: 255)]
     private ?string $id = null;

@@ -5,9 +5,8 @@ namespace App\Service;
 use App\ApiResource\DownloadRequest;
 use App\Dto\AudioDownloadRequestInputDto;
 use App\Dto\VideoDownloadRequestInputDto;
-use App\Entity\AudioDownload;
+use App\Entity\DownloadEntity;
 use App\Entity\DownloadView;
-use App\Entity\VideoDownload;
 use App\Enum\DownloadState;
 use App\Enum\DownloadType;
 use App\Message\BroadcastQueueUpdateMessage;
@@ -97,7 +96,7 @@ class DownloadService {
         $this->logger->info(__METHOD__.' - Called', ['$id' => $id]);
         $strategy = $this->getStrategy($type);
         // retrieve the download from the database
-        /** @var AudioDownload|VideoDownload $download */
+        /** @var DownloadEntity $download */
         $download = $strategy->getDownloadEntity($id);
         // set the state to "running"
         $download->setState(DownloadState::Running);
@@ -172,7 +171,7 @@ class DownloadService {
         $strategy = $this->getStrategy($type);
         $this->filesystem->remove("/app/public/storage/{$id}");
         // update the state of the download in the database
-        /** @var AudioDownload|VideoDownload $download */
+        /** @var DownloadEntity $download */
         $download = $strategy->getDownloadEntity($id);
         $download->setState(DownloadState::Deleted);
         $this->em->flush();
